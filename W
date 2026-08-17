@@ -1,0 +1,43 @@
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+-- הגדרות הקצב
+local TARGET_KPS = 600 -- יעד לחיצות בשנייה
+local ESTIMATED_FPS = 60 -- קצב הפריימים הסטנדרטי
+local LOOPS_PER_FRAME = math.ceil(TARGET_KPS / ESTIMATED_FPS) -- 10 פעולות בכל פריים
+
+local isSpamming = false
+local spamConnection = nil
+
+-- הפונקציה שתרוץ 600 פעם בשנייה
+local function doAction()
+	-- כאן אתה שם את הפעולה שאתה רוצה שתקרה
+	-- דוגמה: הדפסה / הפעלת האירוע שלך
+	print("Click executed!")
+end
+
+-- הפעלה וכיבוי בלחיצה על מקש (בדוגמה זו: מקש X)
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed then return end
+	
+	if input.KeyCode == Enum.KeyCode.X then
+		isSpamming = not isSpamming
+		
+		if isSpamming then
+			print("--- Spam Started (600 KPS) ---")
+			-- חיבור ל-RenderStepped שמבוצע כל פריים
+			spamConnection = RunService.RenderStepped:Connect(function()
+				-- הרצת 10 בלוקים של פעולה בכל פריים יחיד
+				for i = 1, LOOPS_PER_FRAME do
+					doAction()
+				end
+			end)
+		else
+			print("--- Spam Stopped ---")
+			if spamConnection then
+				spamConnection:Disconnect()
+				spamConnection = nil
+			end
+		end
+	end
+end)
